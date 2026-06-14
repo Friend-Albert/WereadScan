@@ -89,8 +89,6 @@ src/
   lib/                   # WeRead API、数据整理、洞察计算、导出逻辑
   types/                 # 阅读数据与微信读书响应类型
   test/                  # 测试环境配置
-research/
-  weread-api/            # 微信读书 Agent Gateway 调研文档
 vite.config.ts           # Vite、Vitest 与 WeRead proxy 配置
 ```
 
@@ -118,4 +116,3 @@ flowchart LR
 
 - 新增首页模块时，优先把数据整理逻辑放在 `src/lib/` 并配套测试。
 - 涉及导出截图的样式需避免 html2canvas 不支持的 CSS 颜色函数；当前导出流程会在克隆 DOM 中清洗 Tailwind v4 的 `oklch` / `color-mix(in oklab)`。
-- 微信读书接口细节记录在 `research/weread-api/`，变更 API 调用前建议先更新对应文档。
