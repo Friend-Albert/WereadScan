@@ -1,7 +1,13 @@
 import { buildHomepageReadingBooks } from './homepageWereadData'
 import type { ReadingBook } from '../types/reading'
 import type {
+  WereadBestBookmarksResponse,
+  WereadBookmarkItem,
+  WereadBookmarkListResponse,
+  WereadRecommendBook,
+  WereadRecommendResponse,
   WereadBookProgressResponse,
+  WereadBestBookmarkItem,
   WereadNotebookItem,
   WereadNotebooksResponse,
   WereadReadDataDetailResponse,
@@ -103,10 +109,45 @@ async function fetchShelfBooks(
   return shelf.books ?? []
 }
 
-async function fetchNotebookBooks(
+export async function fetchRecommendedBooks(
+  apiKey?: string,
+  fetchImpl: FetchLike = fetch,
+): Promise<WereadRecommendBook[]> {
+  const response = await postWereadGateway<WereadRecommendResponse>(
+    apiKey,
+    {
+      api_name: '/book/recommend',
+      count: 12,
+      maxIdx: 0,
+    },
+    fetchImpl,
+  )
+
+  return response.books ?? []
+}
+
+export async function fetchBestBookmarks(
   apiKey: string | undefined,
-  fetchImpl: FetchLike,
-): Promise<Record<string, WereadNotebookItem>> {
+  bookId: string,
+  fetchImpl: FetchLike = fetch,
+): Promise<WereadBestBookmarkItem[]> {
+  const response = await postWereadGateway<WereadBestBookmarksResponse>(
+    apiKey,
+    {
+      api_name: '/book/bestbookmarks',
+      bookId,
+      chapterUid: 0,
+    },
+    fetchImpl,
+  )
+
+  return response.items ?? []
+}
+
+export async function fetchNotebookBooks(
+  apiKey: string | undefined,
+  fetchImpl: FetchLike = fetch,
+): Promise<WereadNotebookItem[]> {
   const collected: WereadNotebookItem[] = []
   let lastSort: number | undefined
 
@@ -135,7 +176,7 @@ async function fetchNotebookBooks(
     }
   }
 
-  return Object.fromEntries(collected.map((book) => [book.bookId, book]))
+  return collected
 }
 
 export async function fetchHomepageTopSectionBooks(
@@ -143,7 +184,9 @@ export async function fetchHomepageTopSectionBooks(
   fetchImpl: FetchLike = fetch,
 ): Promise<ReadingBook[]> {
   const shelfBooks = await fetchShelfBooks(apiKey, fetchImpl)
-  const notebookByBookId = await fetchNotebookBooks(apiKey, fetchImpl).catch(() => ({}))
+  const notebookByBookId = await fetchNotebookBooks(apiKey, fetchImpl)
+    .then((books) => Object.fromEntries(books.map((book) => [book.bookId, book])))
+    .catch(() => ({}))
 
   const progressEntries = await mapWithConcurrency(shelfBooks, 6, async (shelfBook) => {
     const progress = await postWereadGateway<WereadBookProgressResponse>(
@@ -163,6 +206,23 @@ export async function fetchHomepageTopSectionBooks(
     Object.fromEntries(progressEntries),
     notebookByBookId,
   )
+}
+
+export async function fetchBookmarkList(
+  apiKey: string | undefined,
+  bookId: string,
+  fetchImpl: FetchLike = fetch,
+): Promise<WereadBookmarkItem[]> {
+  const response = await postWereadGateway<WereadBookmarkListResponse>(
+    apiKey,
+    {
+      api_name: '/book/bookmarklist',
+      bookId,
+    },
+    fetchImpl,
+  )
+
+  return response.updated ?? []
 }
 
 export async function fetchReadDataDetail(

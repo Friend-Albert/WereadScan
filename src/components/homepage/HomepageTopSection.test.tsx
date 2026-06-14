@@ -8,11 +8,15 @@ import { HomepageTopSectionView } from './HomepageTopSection'
 describe('HomepageTopSectionView', () => {
   it('renders a single yearly timeline module with year selectors', () => {
     render(<HomepageTopSectionView books={homepageBooks} today="2026-06-07" />)
-    const timelineSection = screen.getByRole('heading', { name: '年度阅读时间线' }).closest('section')!
+    const timelineSection = screen.getByRole('heading', { name: '年轮' }).closest('section')!
     const timelineQueries = within(timelineSection)
 
-    expect(screen.getByRole('heading', { name: '年度阅读时间线' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: '阅读排行榜' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '年轮' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '回首' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '青梅与天降' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: '流转' })).toBeInTheDocument()
+    expect(screen.getByText('2023 Q4')).toBeInTheDocument()
+    expect(screen.getByText('2021 Q2')).toBeInTheDocument()
     expect(timelineQueries.getByRole('button', { name: '2026' })).toBeInTheDocument()
     expect(timelineQueries.getByRole('button', { name: '2025' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: '三年前历史阅读档案' })).not.toBeInTheDocument()
@@ -20,7 +24,7 @@ describe('HomepageTopSectionView', () => {
 
   it('defaults to the current year, hides abandoned books, and shows the current-year abandonment note', () => {
     render(<HomepageTopSectionView books={homepageBooks} today="2026-06-07" />)
-    const timelineSection = screen.getByRole('heading', { name: '年度阅读时间线' }).closest('section')!
+    const timelineSection = screen.getByRole('heading', { name: '年轮' }).closest('section')!
     const timelineQueries = within(timelineSection)
 
     expect(screen.getAllByText('包法利夫人').length).toBeGreaterThan(0)
@@ -38,7 +42,7 @@ describe('HomepageTopSectionView', () => {
     const user = userEvent.setup()
 
     render(<HomepageTopSectionView books={homepageBooks} today="2026-06-07" />)
-    const timelineSection = screen.getByRole('heading', { name: '年度阅读时间线' }).closest('section')!
+    const timelineSection = screen.getByRole('heading', { name: '年轮' }).closest('section')!
     const timelineQueries = within(timelineSection)
 
     expect(screen.getAllByText('叫魂：1768年中国妖术大恐慌').length).toBeGreaterThan(0)

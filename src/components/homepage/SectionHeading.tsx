@@ -4,6 +4,7 @@ interface SectionHeadingProps {
   description: string
   align?: 'left' | 'between'
   meta?: string
+  plainTitle?: string
 }
 
 export function SectionHeading({
@@ -12,13 +13,14 @@ export function SectionHeading({
   description,
   align = 'left',
   meta,
+  plainTitle,
 }: SectionHeadingProps) {
   return (
     <div
       className={
         align === 'between'
-          ? 'flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between'
-          : 'flex flex-col gap-3'
+          ? 'flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'
+          : 'flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'
       }
     >
       <div className="max-w-3xl">
@@ -30,7 +32,18 @@ export function SectionHeading({
           {description}
         </p>
       </div>
-      {meta ? <p className="text-sm text-stone-500">{meta}</p> : null}
+      {(plainTitle || meta) ? (
+        <div className="shrink-0 pt-0 sm:pt-7 text-left sm:text-right">
+          {plainTitle ? (
+            <p className="text-3xl leading-tight tracking-[-0.04em] text-stone-300 sm:text-4xl">
+              {plainTitle}
+            </p>
+          ) : null}
+          {meta ? (
+            <p className={`text-sm text-stone-500 ${plainTitle ? 'mt-3' : ''}`}>{meta}</p>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   )
 }

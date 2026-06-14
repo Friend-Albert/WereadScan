@@ -60,3 +60,52 @@ export interface WereadNotebooksResponse {
 export interface WereadReadDataDetailResponse {
   readTimes?: Record<string, number>
 }
+
+export interface WereadRecommendBook {
+  bookId: string
+  title: string
+  author: string
+  cover?: string
+  category?: string
+  intro?: string
+  type?: number
+  payType?: number
+  price?: number
+}
+
+export interface WereadRecommendResponse {
+  books?: WereadRecommendBook[]
+}
+
+export interface WereadBestBookmarkItem {
+  bookId: string
+  bookmarkId?: string
+  chapterUid?: number
+  range?: string
+  markText?: string
+  totalCount?: number
+}
+
+export interface WereadBestBookmarksResponse {
+  totalCount?: number
+  items?: WereadBestBookmarkItem[]
+}
+
+export interface WereadBookmarkItem {
+  bookId: string
+  chapterIdx?: number
+  chapterUid?: number
+  markText?: string
+  range?: string
+  bookmarkId?: string
+  type?: number
+  createTime?: number
+}
+
+export interface WereadBookmarkListResponse {
+  updated?: WereadBookmarkItem[]
+  removed?: unknown[]
+  chapters?: unknown[]
+  book?: unknown
+  synckey?: number
+}

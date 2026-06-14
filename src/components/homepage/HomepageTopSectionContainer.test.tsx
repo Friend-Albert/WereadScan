@@ -53,7 +53,7 @@ describe('HomepageTopSection container', () => {
     )
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: '年度阅读时间线' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: '年轮' })).toBeInTheDocument()
     })
 
     expect(loader).toHaveBeenCalledWith(undefined)
@@ -83,7 +83,7 @@ describe('HomepageTopSection container', () => {
     await user.click(screen.getByRole('button', { name: '载入我的阅读数据' }))
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: '年度阅读时间线' })).toBeInTheDocument()
+      expect(screen.getByRole('heading', { name: '年轮' })).toBeInTheDocument()
     })
 
     expect(loader).toHaveBeenCalledWith(undefined)

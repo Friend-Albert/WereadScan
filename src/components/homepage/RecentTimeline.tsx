@@ -284,8 +284,9 @@ export function RecentTimeline({
     <section className="rounded-[2rem] border border-stone-300/70 bg-white/72 p-6 shadow-[0_24px_70px_rgba(54,38,14,0.08)] backdrop-blur sm:p-8">
       <SectionHeading
         eyebrow="Reading Timeline"
-        title="年度阅读时间线"
-        description="按年份回看你的阅读轨迹。每一格代表一周，只展示与当前年份有交集的书；跨年阅读会自动裁切到本年范围内。"
+        title="年轮"
+        description="流光容易把人抛，红了樱桃，绿了芭蕉。"
+        plainTitle="阅读时间线"
         align="between"
         meta="一格 = 1 周"
       />

@@ -2,15 +2,21 @@ import { useEffect, useRef, useState } from 'react'
 
 import { homepageBooks, mockReadTimes } from '../../data/homepageMock'
 import { buildYearHeatmap } from '../../lib/homepageHeatmap'
+import { buildQuarterlyTasteShift, buildReadingValueDensity } from '../../lib/homepageInsights'
 import { buildHomepageRankings } from '../../lib/homepageRankings'
 import { buildYearTimeline, getTimelineYears } from '../../lib/homepageTimeline'
 import { fetchHomepageTopSectionBooks, fetchReadDataDetail } from '../../lib/wereadApi'
+import {
+  resolveWereadApiKey,
+  WEREAD_API_KEY_STORAGE_KEY,
+} from '../../lib/wereadApiKey'
 import type { ReadingBook, YearHeatmapData } from '../../types/reading'
+import { QuarterlyTasteShiftSection } from './QuarterlyTasteShiftSection'
 import { ReadingHeatmap } from './ReadingHeatmap'
 import { ReadingRankingsSection } from './ReadingRankingsSection'
+import { ReadingValueDensitySection } from './ReadingValueDensitySection'
 import { RecentTimeline } from './RecentTimeline'
 
-const API_KEY_STORAGE_KEY = 'weread-api-key'
 const FALLBACK_TODAY = '2026-06-07'
 
 type HeatmapLoader = (
@@ -47,12 +53,8 @@ function getTodayString() {
   return `${year}-${month}-${day}`
 }
 
-function readStoredApiKey(storage?: StorageLike | null) {
-  return storage?.getItem(API_KEY_STORAGE_KEY)?.trim() || ''
-}
-
 function resolveInitialApiKey(initialApiKey?: string | null, storage?: StorageLike | null) {
-  return initialApiKey?.trim() || readStoredApiKey(storage)
+  return resolveWereadApiKey(initialApiKey, storage)
 }
 
 function EmptyState() {
@@ -190,6 +192,8 @@ export function HomepageTopSectionView({ books, today, heatmapLoader, apiKey }: 
     today,
     topN: 5,
   })
+  const densityPoints = buildReadingValueDensity(books, { today })
+  const quarterlyTasteShift = buildQuarterlyTasteShift(books)
 
   return (
     <div className="space-y-8">
@@ -215,6 +219,8 @@ export function HomepageTopSectionView({ books, today, heatmapLoader, apiKey }: 
         readingTime={rankings.readingTime}
         coldPalace={rankings.coldPalace}
       />
+      <ReadingValueDensitySection points={densityPoints} />
+      <QuarterlyTasteShiftSection quarters={quarterlyTasteShift} />
     </div>
   )
 }
@@ -324,7 +330,7 @@ export function HomepageTopSection({
       return
     }
 
-    storage?.setItem(API_KEY_STORAGE_KEY, nextApiKey)
+    storage?.setItem(WEREAD_API_KEY_STORAGE_KEY, nextApiKey)
     setActiveApiKey(nextApiKey)
   }
 

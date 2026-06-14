@@ -272,8 +272,9 @@ export function ReadingHeatmap({
     <section className="rounded-[2rem] border border-stone-300/70 bg-white/72 p-6 shadow-[0_24px_70px_rgba(54,38,14,0.08)] backdrop-blur sm:p-8">
       <SectionHeading
         eyebrow="Reading Heatmap"
-        title="年度阅读热力图"
-        description="每天的阅读时长浓缩为一格颜色，一眼看清一年的阅读节奏。暖色越深，那天读得越久。"
+        title="晴雨"
+        description="浓绿万枝红一点，动人春色不须多。"
+        plainTitle="阅读热力图"
       />
 
       <div className="mt-6 flex flex-wrap gap-3">

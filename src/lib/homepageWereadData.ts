@@ -71,6 +71,7 @@ export function buildHomepageReadingBooks(
         ),
         readingTimeSeconds: progress.readingTime ?? progress.recordReadingTime,
         highlightCount: notebook?.noteCount ?? 0,
+        progressPercent: progress.progress,
         status,
       },
     ]

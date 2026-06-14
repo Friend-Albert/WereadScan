@@ -3,6 +3,7 @@ import { SectionHeading } from './SectionHeading'
 
 interface RankingCardProps {
   title: string
+  plainTitle: string
   description: string
   color: string
   entries: RankingEntry[]
@@ -43,7 +44,15 @@ function formatHours(seconds: number): string {
   return `${hours.toFixed(1)}h`
 }
 
-function RankingCard({ title, description, color, entries, formatValue, highlightUnfinished }: RankingCardProps) {
+function RankingCard({
+  title,
+  plainTitle,
+  description,
+  color,
+  entries,
+  formatValue,
+  highlightUnfinished,
+}: RankingCardProps) {
   const format = formatValue ?? formatDefault
   const maxValue = Math.max(...entries.map((entry) => entry.value), 1)
   const step = computeNiceStep(maxValue)
@@ -53,15 +62,23 @@ function RankingCard({ title, description, color, entries, formatValue, highligh
   return (
     <article className="rounded-[1.75rem] border border-stone-200 bg-[linear-gradient(180deg,rgba(255,252,246,0.98),rgba(247,241,230,0.94))] p-5 shadow-[0_16px_42px_rgba(54,38,14,0.06)]">
       <div className="flex items-start justify-between gap-4">
-        <div>
+        <div className="min-w-0 flex-1">
           <h3 className="text-xl tracking-[-0.03em] text-stone-950">{title}</h3>
           <p className="mt-2 text-sm leading-6 text-stone-500">{description}</p>
         </div>
-        <span
-          className="mt-1 h-3 w-3 shrink-0 rounded-full"
-          style={{ backgroundColor: color }}
-          aria-hidden="true"
-        />
+        <div className="shrink-0 text-right">
+          <p className="text-xl tracking-[-0.03em] text-stone-300">{plainTitle}</p>
+          <div className="mt-1 flex items-center justify-end gap-3">
+            {highlightUnfinished ? (
+              <p className="text-xs leading-5 text-rose-600">*红色表示至今尚未读完</p>
+            ) : null}
+            <span
+              className="block h-3 w-3 rounded-full"
+              style={{ backgroundColor: color }}
+              aria-hidden="true"
+            />
+          </div>
+        </div>
       </div>
 
       {entries.length === 0 ? (
@@ -147,33 +164,38 @@ export function ReadingRankingsSection({
     <section className="rounded-[2rem] border border-stone-300/70 bg-white/72 p-6 shadow-[0_24px_70px_rgba(54,38,14,0.08)] backdrop-blur sm:p-8">
       <SectionHeading
         eyebrow="Reading Rankings"
-        title="阅读排行榜"
-        description="用四组横向榜单，把偏好、投入和拖延都摊开看。当前先展示 Top 5，后面可以按需要扩到更多。"
+        title="回首"
+        description="当时明月在，曾照彩云归。"
+        plainTitle="阅读排行榜"
       />
 
       <div className="mt-8 grid gap-5 lg:grid-cols-2">
         <RankingCard
-          title="风格偏好"
-          description="按分类统计你读过多少本。"
+          title="相契"
+          plainTitle="风格偏好"
+          description="我见青山多妩媚，料青山见我应如是。"
           color="#7B5B3E"
           entries={stylePreference}
         />
         <RankingCard
-          title="划线条数"
-          description="按单本书看哪几本被你划得最多。"
+          title="朱批"
+          plainTitle="划线条数"
+          description="酒逢知己千杯少，话不投机半句多。"
           color="#486B56"
           entries={highlightCount}
         />
         <RankingCard
-          title="阅读时长"
-          description="按单本书看时间投入最重的对象。"
+          title="流连"
+          plainTitle="阅读时长"
+          description="被酒莫惊春睡重，赌书消得泼茶香。当时只道是寻常。"
           color="#2F537F"
           entries={readingTime}
           formatValue={formatHours}
         />
         <RankingCard
           title="冷宫"
-          description="看哪些书被你拖得最久。"
+          plainTitle="阅读天数"
+          description="和羞走，倚门回首，却把青梅嗅。"
           color="#A96247"
           entries={coldPalace}
           highlightUnfinished

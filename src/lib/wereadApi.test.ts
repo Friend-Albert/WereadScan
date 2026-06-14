@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { fetchHomepageTopSectionBooks } from './wereadApi'
+import {
+  fetchBestBookmarks,
+  fetchHomepageTopSectionBooks,
+  fetchRecommendedBooks,
+} from './wereadApi'
 
 describe('fetchHomepageTopSectionBooks', () => {
   it('keeps loading the homepage when notebooks data fails', async () => {
@@ -57,5 +61,52 @@ describe('fetchHomepageTopSectionBooks', () => {
       title: '继续可见的书',
       highlightCount: 0,
     })
+  })
+})
+
+describe('recommendation APIs', () => {
+  it('loads recommended books from the gateway', async () => {
+    const fetchImpl: typeof fetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { api_name: string }
+
+      expect(body.api_name).toBe('/book/recommend')
+
+      return {
+        ok: true,
+        json: async () => ({
+          books: [
+            { bookId: 'book-1', title: '推荐书', author: '作者' },
+          ],
+        }),
+      } as Response
+    }) as typeof fetch
+
+    await expect(fetchRecommendedBooks('wrk-test', fetchImpl)).resolves.toEqual([
+      { bookId: 'book-1', title: '推荐书', author: '作者' },
+    ])
+  })
+
+  it('loads best bookmarks for a specific book', async () => {
+    const fetchImpl: typeof fetch = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { api_name: string; bookId: string }
+
+      expect(body).toMatchObject({
+        api_name: '/book/bestbookmarks',
+        bookId: 'book-1',
+      })
+
+      return {
+        ok: true,
+        json: async () => ({
+          items: [
+            { bookId: 'book-1', markText: '热门划线句子' },
+          ],
+        }),
+      } as Response
+    }) as typeof fetch
+
+    await expect(fetchBestBookmarks('wrk-test', 'book-1', fetchImpl)).resolves.toEqual([
+      { bookId: 'book-1', markText: '热门划线句子' },
+    ])
   })
 })
